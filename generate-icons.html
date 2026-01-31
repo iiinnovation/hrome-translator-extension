@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>生成扩展图标</title>
+</head>
+<body>
+  <h1>Chrome扩展图标生成器</h1>
+  <p>这个工具会自动生成三个尺寸的图标</p>
+  <button onclick="generateIcons()">生成图标</button>
+  <div id="preview" style="margin-top: 20px;"></div>
+
+  <script>
+    function generateIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // 渐变背景
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(1, '#764ba2');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      // 圆角效果
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, size * 0.2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+
+      // 绘制文字 "译"
+      ctx.fillStyle = 'white';
+      ctx.font = `bold ${size * 0.6}px Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('译', size / 2, size / 2);
+
+      return canvas;
+    }
+
+    function generateIcons() {
+      const preview = document.getElementById('preview');
+      preview.innerHTML = '';
+
+      [16, 48, 128].forEach(size => {
+        const canvas = generateIcon(size);
+
+        // 显示预览
+        const previewDiv = document.createElement('div');
+        previewDiv.style.marginBottom = '10px';
+        previewDiv.innerHTML = `<p>icon${size}.png</p>`;
+        previewDiv.appendChild(canvas);
+        preview.appendChild(previewDiv);
+
+        // 下载
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `icon${size}.png`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      });
+
+      alert('图标已生成并下载！请将下载的文件放入 icons/ 文件夹');
+    }
+  </script>
+</body>
+</html>
